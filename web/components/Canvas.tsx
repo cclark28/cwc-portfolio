@@ -267,6 +267,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
   };
 
   const handleCardClick = (item: SizedCanvasItem) => {
+    if (item.category === 'playground') return;
     if (dragMoved.current) {
       dragMoved.current = false;
       return;
@@ -355,8 +356,9 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
           const fullPos = fullLayout[item.id];
           const activePos = activeLayout[item.id];
           const dimmed = !!filter && item.category !== filter;
-          const hovered = hoveredId === item.id;
-          const pressed = pressedId === item.id;
+          const playgroundDisabled = item.category === 'playground';
+          const hovered = !playgroundDisabled && hoveredId === item.id;
+          const pressed = !playgroundDisabled && pressedId === item.id;
           const innerW = item.w - 24;
           const imgHeight = Math.round((innerW * 9) / 16);
           const rot = fullPos.rotation || 0;
@@ -401,6 +403,10 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
             cardOpacity = item.opacity;
           }
 
+          if (playgroundDisabled) {
+            cardOpacity = Math.min(cardOpacity, 0.35);
+          }
+
           // Build transform
           const cardTransform = dimmed && organized
             ? `scale(0.9) translateY(30px) rotate(${cardRot}deg)`
@@ -415,7 +421,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
           return (
             <div
               key={item.id}
-              tabIndex={dimmed || fallen ? -1 : 0}
+              tabIndex={dimmed || fallen || playgroundDisabled ? -1 : 0}
               role="button"
               aria-label={item.title}
               onMouseDown={(e) => { e.stopPropagation(); setPressedId(item.id); }}
@@ -436,8 +442,8 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
                 transitionTimingFunction: 'ease-out, ease-out, ease, ease, ease',
                 filter: `grayscale(${item.gray}%)`,
                 zIndex: cardZ,
-                pointerEvents: dimmed || fallen ? 'none' : 'auto',
-                cursor: 'pointer',
+                pointerEvents: dimmed || fallen || playgroundDisabled ? 'none' : 'auto',
+                cursor: playgroundDisabled ? 'default' : 'pointer',
                 userSelect: 'none',
                 ...(fallen ? {
                   '--fall-rotate': `${fallRotate}deg`,

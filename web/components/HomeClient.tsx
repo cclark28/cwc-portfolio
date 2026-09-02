@@ -205,17 +205,9 @@ export default function HomeClient({ work, photo, playground = [], sitePassword,
       case 'help':
         setShowHelp(true);
         break;
-      case 'playground': {
-        const cat = cmd as Category;
-        if (activeFilter === cat) {
-          setActiveFilter(null);
-          canvasRef.current?.resetAll();
-        } else {
-          setActiveFilter(cat);
-          canvasRef.current?.focusCategory(cat);
-        }
+      case 'playground':
+        // Preview: playground is visually disabled; keep data, ignore command.
         break;
-      }
       default: {
         const { message, index } = getEasterEggMessage(usedMessagesRef.current);
         usedMessagesRef.current.add(index);
@@ -359,7 +351,7 @@ export default function HomeClient({ work, photo, playground = [], sitePassword,
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <HelpRow cmd="work" desc="Filter to work projects" />
               <HelpRow cmd="photo" desc="Filter to photography" />
-              <HelpRow cmd="playground" desc="Filter to playground" />
+              <HelpRow cmd="playground" desc="Filter to playground" disabled />
               <HelpRow cmd="info" desc="About & contact" />
               <HelpRow cmd="contact" desc="Same as info" />
               <HelpRow cmd="esc" desc="Clear filter, reset view" />
@@ -391,9 +383,9 @@ export default function HomeClient({ work, photo, playground = [], sitePassword,
   );
 }
 
-function HelpRow({ cmd, desc }: { cmd: string; desc: string }) {
+function HelpRow({ cmd, desc, disabled }: { cmd: string; desc: string; disabled?: boolean }) {
   return (
-    <div style={{ display: 'flex', gap: 16, alignItems: 'baseline' }}>
+    <div style={{ display: 'flex', gap: 16, alignItems: 'baseline', opacity: disabled ? 0.35 : 1, pointerEvents: disabled ? 'none' : 'auto' }}>
       <code style={{ font: "500 0.75rem var(--font-mono)", color: '#18181B', background: '#ECEBEE', padding: '2px 8px', borderRadius: 3, minWidth: 70, textAlign: 'center' }}>
         {cmd}
       </code>

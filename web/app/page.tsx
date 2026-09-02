@@ -168,22 +168,6 @@ export default async function Home() {
               ))}
           </ul>
         </section>
-
-        {allItems.some((item) => item.category === 'playground') && (
-          <section aria-label="Playground">
-            <h2>Playground</h2>
-            <ul>
-              {allItems
-                .filter((item) => item.category === 'playground')
-                .map((item) => (
-                  <li key={item.id}>
-                    <strong>{item.title}</strong> ({item.year})
-                    {item.desc && <> — {item.desc}</>}
-                  </li>
-                ))}
-            </ul>
-          </section>
-        )}
       </div>
     </>
   );

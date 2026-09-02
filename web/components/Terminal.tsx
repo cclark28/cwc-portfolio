@@ -238,7 +238,7 @@ export default function Terminal({ activeFilter, onCommand, config }: TerminalPr
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {col1.map((c, i) => (
-            <Chip key={c.command} label={c.label} active={activeFilter === c.command} onClick={() => handleChipClick(c.command)} scrambleDelay={400 + (col0.length + i) * 80} scrambleKey={scrambleKey} />
+            <Chip key={c.command} label={c.label} active={activeFilter === c.command} disabled={c.command === 'playground'} onClick={() => handleChipClick(c.command)} scrambleDelay={400 + (col0.length + i) * 80} scrambleKey={scrambleKey} />
           ))}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -261,12 +261,14 @@ export default function Terminal({ activeFilter, onCommand, config }: TerminalPr
 function Chip({
   label,
   active,
+  disabled,
   onClick,
   scrambleDelay = 0,
   scrambleKey = 0,
 }: {
   label: string;
   active?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   scrambleDelay?: number;
   scrambleKey?: number;
@@ -276,8 +278,10 @@ function Chip({
 
   return (
     <button
-      onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
+      onClick={disabled ? undefined : onClick}
+      disabled={disabled}
+      aria-disabled={disabled || undefined}
+      onMouseEnter={() => { if (!disabled) setHovered(true); }}
       onMouseLeave={() => setHovered(false)}
       style={{
         padding: '8px 16px',
@@ -286,9 +290,12 @@ function Chip({
         font: "500 0.6875rem var(--font-mono)",
         textTransform: 'uppercase',
         letterSpacing: '0.04em',
-        cursor: 'pointer',
+        cursor: disabled ? 'default' : 'pointer',
         background: active ? '#18181B' : hovered ? '#E1E0E4' : '#ECEBEE',
         color: active ? '#FFFFFF' : '#18181B',
+        opacity: disabled ? 0.35 : 1,
+        pointerEvents: disabled ? 'none' : 'auto',
+        filter: disabled ? 'grayscale(1)' : undefined,
         transitionProperty: 'background, color',
         transitionDuration: '0.12s, 0.12s',
         transitionTimingFunction: 'ease, ease',

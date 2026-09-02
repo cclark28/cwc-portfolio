@@ -93,7 +93,7 @@ export default function MobileLayout({ work, photo, playground = [], sitePasswor
         {playgroundByYear.length > 0 && (
           <>
             <div style={{ height: 32 }} />
-            <div id="section-playground">
+            <div id="section-playground" style={{ opacity: 0.35, pointerEvents: 'none', filter: 'grayscale(1)' }} aria-disabled="true">
               <SectionAccordions title="Playground" groups={playgroundByYear} onItemClick={handleItemClick} />
             </div>
           </>
@@ -154,7 +154,9 @@ export default function MobileLayout({ work, photo, playground = [], sitePasswor
               <CategoryPill label="Work" onClick={() => { setMenuOpen(false); setTimeout(() => document.getElementById('section-work')?.scrollIntoView({ behavior: 'smooth' }), 150); }} />
               <CategoryPill label="Photography" onClick={() => { setMenuOpen(false); setTimeout(() => document.getElementById('section-photo')?.scrollIntoView({ behavior: 'smooth' }), 150); }} />
               {playground.length > 0 && (
-                <CategoryPill label="Playground" onClick={() => { setMenuOpen(false); setTimeout(() => document.getElementById('section-playground')?.scrollIntoView({ behavior: 'smooth' }), 150); }} />
+                <span style={{ opacity: 0.35, pointerEvents: 'none', filter: 'grayscale(1)' }} aria-disabled="true">
+                  <CategoryPill label="Playground" onClick={() => {}} />
+                </span>
               )}
             </div>
             <DrawerLink label="Info" onClick={() => { setMenuOpen(false); setShowInfo(true); }} />
