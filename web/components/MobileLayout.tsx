@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState } from 'react';
 import type { SizedCanvasItem } from '@/lib/canvasLayout';
 import ProjectDetailModal from '@/components/ProjectDetailModal';
@@ -17,28 +18,51 @@ interface MobileLayoutProps {
   aboutData?: AboutData | null;
 }
 
-export default function MobileLayout({ work, photo, playground = [], sitePassword, passwordEnabled, aboutData }: MobileLayoutProps) {
+function itemHref(item: SizedCanvasItem) {
+  return item.category === 'photo' ? `/photo/${item.slug}` : `/work/${item.slug}`;
+}
+
+function byYearDesc(items: SizedCanvasItem[]) {
+  return [...items].sort((a, b) => (b.year || 0) - (a.year || 0));
+}
+
+export default function MobileLayout({
+  work,
+  photo,
+  playground = [],
+  sitePassword,
+  passwordEnabled,
+  aboutData,
+}: MobileLayoutProps) {
+  void playground; // keep prop + Sanity data; hidden on mobile
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<SizedCanvasItem | null>(null);
   const [passwordItem, setPasswordItem] = useState<SizedCanvasItem | null>(null);
   const [showInfo, setShowInfo] = useState(false);
 
-  const handleItemClick = (item: SizedCanvasItem) => {
-    if (item.private && passwordEnabled && sitePassword && !isUnlocked()) {
+  const headline = aboutData?.headline || 'Aloha';
+  const bio = aboutData?.bio || "Hi I'm Charlie.";
+  const currentRole = aboutData?.currentRole || 'Senior Creative Designer, currently at DemandScience';
+  const location = aboutData?.location || 'Based in the United States';
+  const availability = aboutData?.heroAvailability || 'Always open to freelance.';
+  const email = aboutData?.contactEmail || 'charlieclark@gmail.com';
+
+  const workItems = byYearDesc(work);
+  const photoItems = byYearDesc(photo);
+
+  const needsGate = (item: SizedCanvasItem) =>
+    Boolean(item.private && passwordEnabled && sitePassword && !isUnlocked());
+
+  const handlePrivateClick = (item: SizedCanvasItem) => {
+    if (needsGate(item)) {
       setPasswordItem(item);
     } else {
       setSelectedItem(item);
     }
   };
 
-  // Group items by year
-  const workByYear = groupByYear(work);
-  const photoByYear = groupByYear(photo);
-  const playgroundByYear = groupByYear(playground);
-
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFB' }}>
-      {/* Sticky header */}
       <div
         style={{
           position: 'sticky',
@@ -53,9 +77,10 @@ export default function MobileLayout({ work, photo, playground = [], sitePasswor
           padding: '0 20px',
         }}
       >
-        <span style={{ font: "700 0.9375rem var(--font-grotesk)", letterSpacing: '0.02em' }}>CLARK</span>
+        <span style={{ font: '700 0.9375rem var(--font-grotesk)', letterSpacing: '0.02em' }}>CLARK</span>
         <button
           onClick={() => setMenuOpen(true)}
+          aria-label="Open menu"
           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#18181B" strokeWidth={1.8}>
@@ -66,41 +91,109 @@ export default function MobileLayout({ work, photo, playground = [], sitePasswor
         </button>
       </div>
 
-      {/* Desktop notice */}
-      <div
-        style={{
-          margin: '16px 16px 0',
-          padding: '14px 16px',
-          background: '#ECEBEE',
-          borderRadius: 6,
-          font: "400 0.8125rem var(--font-grotesk)",
-          color: '#58565D',
-          lineHeight: 1.5,
-        }}
-      >
-        This site is built for an experience-driven design — for the full, more enjoyable experience, visit on desktop.
-      </div>
+      <div style={{ padding: '40px 20px 96px' }}>
+        <section id="section-info" aria-label="Info">
+          <h1
+            style={{
+              font: '700 2.25rem/1.1 var(--font-grotesk)',
+              color: '#18181B',
+              letterSpacing: '-0.03em',
+              margin: '0 0 20px',
+            }}
+          >
+            {headline}
+          </h1>
+          {bio && (
+            <p
+              style={{
+                font: '400 1.0625rem/1.6 var(--font-grotesk)',
+                color: '#18181B',
+                margin: '0 0 28px',
+                maxWidth: 520,
+              }}
+            >
+              {bio}
+            </p>
+          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 8 }}>
+            {currentRole && (
+              <p style={{ font: '500 0.9375rem/1.4 var(--font-grotesk)', color: '#18181B', margin: 0 }}>
+                {currentRole}
+              </p>
+            )}
+            {location && (
+              <p style={{ font: '400 0.875rem/1.4 var(--font-grotesk)', color: '#58565D', margin: 0 }}>
+                {location}
+              </p>
+            )}
+            {availability && (
+              <p style={{ font: '400 0.875rem/1.4 var(--font-grotesk)', color: '#58565D', margin: 0 }}>
+                {availability}
+              </p>
+            )}
+          </div>
+          {email && (
+            <a
+              href={`mailto:${email}`}
+              style={{
+                display: 'inline-block',
+                marginTop: 20,
+                font: '500 0.9375rem var(--font-grotesk)',
+                color: '#4D80E6',
+                textDecoration: 'none',
+              }}
+            >
+              {email}
+            </a>
+          )}
+        </section>
 
-      {/* Content */}
-      <div style={{ padding: '24px 16px 80px' }}>
-        <div id="section-work">
-          <SectionAccordions title="Work" groups={workByYear} onItemClick={handleItemClick} />
-        </div>
-        <div style={{ height: 32 }} />
-        <div id="section-photo">
-          <SectionAccordions title="Photography" groups={photoByYear} onItemClick={handleItemClick} />
-        </div>
-        {playgroundByYear.length > 0 && (
+        <div style={{ height: 56 }} />
+
+        <section id="section-work">
+          <h2
+            style={{
+              font: '700 0.6875rem var(--font-mono)',
+              color: '#86858C',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              margin: '0 0 20px',
+            }}
+          >
+            Work
+          </h2>
+          <CardColumn
+            items={workItems}
+            needsGate={needsGate}
+            onPrivateClick={handlePrivateClick}
+          />
+        </section>
+
+        {photoItems.length > 0 && (
           <>
-            <div style={{ height: 32 }} />
-            <div id="section-playground" style={{ opacity: 0.35, pointerEvents: 'none', filter: 'grayscale(1)' }} aria-disabled="true">
-              <SectionAccordions title="Playground" groups={playgroundByYear} onItemClick={handleItemClick} />
-            </div>
+            <div style={{ height: 56 }} />
+            <section id="section-photo">
+              <h2
+                style={{
+                  font: '700 0.6875rem var(--font-mono)',
+                  color: '#86858C',
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  margin: '0 0 20px',
+                }}
+              >
+                Photography
+              </h2>
+              <CardColumn
+                items={photoItems}
+                needsGate={needsGate}
+                onPrivateClick={handlePrivateClick}
+              />
+            </section>
           </>
         )}
       </div>
 
-      {/* Slide-in drawer */}
       {menuOpen && (
         <>
           <div
@@ -144,27 +237,47 @@ export default function MobileLayout({ work, photo, playground = [], sitePasswor
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <path d="M18 6 6 18M6 6l12 12" />
                 </svg>
-                <span style={{ font: "500 0.5625rem var(--font-mono)", textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span style={{ font: '500 0.5625rem var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Close
                 </span>
               </button>
             </div>
-            {/* Category filters */}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-              <CategoryPill label="Work" onClick={() => { setMenuOpen(false); setTimeout(() => document.getElementById('section-work')?.scrollIntoView({ behavior: 'smooth' }), 150); }} />
-              <CategoryPill label="Photography" onClick={() => { setMenuOpen(false); setTimeout(() => document.getElementById('section-photo')?.scrollIntoView({ behavior: 'smooth' }), 150); }} />
-              {playground.length > 0 && (
-                <span style={{ opacity: 0.35, pointerEvents: 'none', filter: 'grayscale(1)' }} aria-disabled="true">
-                  <CategoryPill label="Playground" onClick={() => {}} />
-                </span>
+              <CategoryPill
+                label="Work"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setTimeout(() => document.getElementById('section-work')?.scrollIntoView({ behavior: 'smooth' }), 150);
+                }}
+              />
+              {photoItems.length > 0 && (
+                <CategoryPill
+                  label="Photography"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setTimeout(() => document.getElementById('section-photo')?.scrollIntoView({ behavior: 'smooth' }), 150);
+                  }}
+                />
               )}
             </div>
-            <DrawerLink label="Info" onClick={() => { setMenuOpen(false); setShowInfo(true); }} />
-            <DrawerLink label="Contact" onClick={() => { setMenuOpen(false); setShowInfo(true); }} />
+            <DrawerLink
+              label="Info"
+              onClick={() => {
+                setMenuOpen(false);
+                setTimeout(() => document.getElementById('section-info')?.scrollIntoView({ behavior: 'smooth' }), 150);
+              }}
+            />
+            <DrawerLink
+              label="Contact"
+              onClick={() => {
+                setMenuOpen(false);
+                setShowInfo(true);
+              }}
+            />
             <div style={{ marginTop: 'auto' }}>
               <a
-                href="mailto:charlieclark@gmail.com"
-                style={{ font: "500 0.875rem var(--font-grotesk)", color: '#4D80E6', textDecoration: 'none' }}
+                href={`mailto:${email}`}
+                style={{ font: '500 0.875rem var(--font-grotesk)', color: '#4D80E6', textDecoration: 'none' }}
               >
                 Say hello &rarr;
               </a>
@@ -173,7 +286,6 @@ export default function MobileLayout({ work, photo, playground = [], sitePasswor
         </>
       )}
 
-      {/* Modals */}
       {showInfo && <InfoModal onClose={() => setShowInfo(false)} aboutData={aboutData} />}
       {selectedItem && <ProjectDetailModal item={selectedItem} onClose={() => setSelectedItem(null)} />}
       {passwordItem && (
@@ -185,128 +297,114 @@ export default function MobileLayout({ work, photo, playground = [], sitePasswor
             setUnlocked();
             const item = passwordItem;
             setPasswordItem(null);
-            setSelectedItem(item);
+            window.location.href = itemHref(item);
           }}
         />
       )}
+      {/* Playground remains in Sanity + desktop canvas; omitted on mobile so a greyed list does not clutter. */}
     </div>
   );
 }
 
-/* ---------- helpers ---------- */
-
-function groupByYear(items: SizedCanvasItem[]): { year: number; items: SizedCanvasItem[] }[] {
-  const map = new Map<number, SizedCanvasItem[]>();
-  items.forEach((item) => {
-    const arr = map.get(item.year) || [];
-    arr.push(item);
-    map.set(item.year, arr);
-  });
-  return Array.from(map.entries())
-    .sort(([a], [b]) => b - a)
-    .map(([year, items]) => ({ year, items }));
-}
-
-function SectionAccordions({
-  title,
-  groups,
-  onItemClick,
-}: {
-  title: string;
-  groups: { year: number; items: SizedCanvasItem[] }[];
-  onItemClick: (item: SizedCanvasItem) => void;
-}) {
-  return (
-    <div>
-      <h2 style={{ font: "700 1.25rem var(--font-grotesk)", color: '#18181B', margin: '0 0 12px' }}>{title}</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {groups.map((g) => (
-          <YearAccordion key={g.year} year={g.year} items={g.items} onItemClick={onItemClick} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function YearAccordion({
-  year,
+function CardColumn({
   items,
-  onItemClick,
+  needsGate,
+  onPrivateClick,
 }: {
-  year: number;
   items: SizedCanvasItem[];
-  onItemClick: (item: SizedCanvasItem) => void;
+  needsGate: (item: SizedCanvasItem) => boolean;
+  onPrivateClick: (item: SizedCanvasItem) => void;
 }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div style={{ border: '1px solid #E5E4E6', borderRadius: 6, overflow: 'hidden' }}>
-      <button
-        onClick={() => setOpen(!open)}
-        style={{
-          width: '100%',
-          padding: '12px 16px',
-          background: open ? '#ECEBEE' : '#FFFFFF',
-          border: 'none',
-          cursor: 'pointer',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <span style={{ font: "500 0.8125rem var(--font-mono)", color: '#18181B' }}>{year}</span>
-        <span style={{ font: "400 0.75rem var(--font-grotesk)", color: '#9B9AA0' }}>
-          {items.length} {items.length === 1 ? 'item' : 'items'}
-        </span>
-      </button>
-      {open && (
-        <div style={{ borderTop: '1px solid #E5E4E6' }}>
-          {items.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => onItemClick(item)}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
+      {items.map((item) => {
+        const gated = needsGate(item);
+        const inner = (
+          <>
+            <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
                 width: '100%',
-                padding: '12px 16px',
-                background: '#FFFFFF',
-                border: 'none',
-                borderBottom: '1px solid #F0EFF1',
-                cursor: 'pointer',
-                textAlign: 'left',
+                aspectRatio: '16 / 10',
+                background: '#ECEBEE',
+                overflow: 'hidden',
+                borderRadius: 4,
               }}
             >
-              {/* Thumbnail */}
-              <div style={{ width: 48, height: 36, borderRadius: 3, overflow: 'hidden', flexShrink: 0, background: '#ECEBEE' }}>
-                {item.coverImageUrl && (
-                  <Image
-                    src={item.coverImageUrl}
-                    alt=""
-                    width={48}
-                    height={36}
-                    loading="lazy"
-                    placeholder="empty"
-                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                  />
-                )}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ font: "500 0.8125rem var(--font-grotesk)", color: '#18181B', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {item.title}
+              {item.coverImageUrl ? (
+                <Image
+                  src={item.coverImageUrl}
+                  alt={item.title}
+                  width={800}
+                  height={500}
+                  sizes="100vw"
+                  loading="lazy"
+                  placeholder="empty"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+              ) : null}
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                gap: 12,
+                marginTop: 12,
+              }}
+            >
+              <span
+                style={{
+                  font: '500 1rem/1.3 var(--font-grotesk)',
+                  color: '#18181B',
+                }}
+              >
+                {item.title}
+              </span>
+              {item.year ? (
+                <span
+                  style={{
+                    font: '400 0.75rem var(--font-mono)',
+                    color: '#9B9AA0',
+                    flexShrink: 0,
+                  }}
+                >
+                  {item.year}
                 </span>
-              </div>
-              {item.private && (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9B9AA0" strokeWidth={1.6} style={{ flexShrink: 0 }}>
-                  <rect x="5" y="11" width="14" height="9" rx="1" />
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                </svg>
-              )}
+              ) : null}
+            </div>
+          </>
+        );
+
+        if (gated || item.private) {
+          return (
+            <button
+              key={item.id}
+              onClick={() => onPrivateClick(item)}
+              style={{
+                display: 'block',
+                width: '100%',
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                textAlign: 'left',
+                cursor: 'pointer',
+              }}
+            >
+              {inner}
             </button>
-          ))}
-        </div>
-      )}
+          );
+        }
+
+        return (
+          <Link
+            key={item.id}
+            href={itemHref(item)}
+            style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}
+          >
+            {inner}
+          </Link>
+        );
+      })}
     </div>
   );
 }
@@ -319,7 +417,7 @@ function CategoryPill({ label, onClick }: { label: string; onClick: () => void }
         background: '#ECEBEE',
         border: 'none',
         cursor: 'pointer',
-        font: "500 0.6875rem var(--font-mono)",
+        font: '500 0.6875rem var(--font-mono)',
         color: '#18181B',
         padding: '6px 14px',
         borderRadius: 9999,
@@ -340,7 +438,7 @@ function DrawerLink({ label, onClick }: { label: string; onClick: () => void }) 
         background: 'none',
         border: 'none',
         cursor: 'pointer',
-        font: "500 1rem var(--font-grotesk)",
+        font: '500 1rem var(--font-grotesk)',
         color: '#18181B',
         padding: '10px 0',
         textAlign: 'left',
