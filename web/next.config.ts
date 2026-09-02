@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/work/jlo-capital-records-pitch',
+        destination: '/work/jlo-capitol-records-pitch',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
