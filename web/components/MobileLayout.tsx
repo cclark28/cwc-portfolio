@@ -339,6 +339,7 @@ function CardColumn({
                   sizes="100vw"
                   loading="lazy"
                   placeholder="empty"
+                  unoptimized={/\.(gif|svg)(?:$|\?)/i.test(item.coverImageUrl || "")}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 />
               ) : null}

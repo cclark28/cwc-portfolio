@@ -215,7 +215,7 @@ export default async function WorkProjectPage({ params }: { params: Params }) {
           )}
 
           {/* Gallery */}
-          {project.gallery && project.gallery.length > 0 && (
+          {project.gallery && project.gallery.filter(Boolean).length > 0 && (
             <div
               style={{
                 display: 'flex',
@@ -223,7 +223,7 @@ export default async function WorkProjectPage({ params }: { params: Params }) {
                 gap: '24px',
               }}
             >
-              {project.gallery.map((url, i) => (
+              {project.gallery.filter((url): url is string => typeof url === "string" && url.length > 0).map((url, i) => (
                 <Image
                   key={i}
                   src={url}
@@ -232,6 +232,7 @@ export default async function WorkProjectPage({ params }: { params: Params }) {
                   height={640}
                   sizes="(max-width: 960px) 100vw, 960px"
                   loading="lazy"
+                  unoptimized={/\.(gif|svg)(?:$|\?)/i.test(url)}
                   style={{
                     width: '100%',
                     height: 'auto',

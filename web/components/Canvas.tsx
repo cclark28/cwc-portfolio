@@ -484,6 +484,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(
                       loading={i === 0 ? "eager" : "lazy"}
                       priority={i === 0}
                       placeholder="empty"
+                      unoptimized={/\.(gif|svg)(?:$|\?)/i.test(item.coverImageUrl || "")}
                       style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 4, pointerEvents: 'none' }}
                     />
                   ) : (

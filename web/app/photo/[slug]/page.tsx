@@ -215,7 +215,7 @@ export default async function PhotoProjectPage({ params }: { params: Params }) {
           )}
 
           {/* Gallery */}
-          {photo.gallery && photo.gallery.length > 0 && (
+          {photo.gallery && photo.gallery.filter(Boolean).length > 0 && (
             <div
               style={{
                 display: 'flex',
@@ -223,7 +223,7 @@ export default async function PhotoProjectPage({ params }: { params: Params }) {
                 gap: '24px',
               }}
             >
-              {photo.gallery.map((url, i) => (
+              {photo.gallery.filter((url): url is string => typeof url === "string" && url.length > 0).map((url, i) => (
                 <Image
                   key={i}
                   src={url}
@@ -232,6 +232,7 @@ export default async function PhotoProjectPage({ params }: { params: Params }) {
                   height={640}
                   sizes="(max-width: 960px) 100vw, 960px"
                   loading="lazy"
+                  unoptimized={/\.(gif|svg)(?:$|\?)/i.test(url)}
                   style={{
                     width: '100%',
                     height: 'auto',

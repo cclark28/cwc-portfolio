@@ -22,7 +22,7 @@ export async function fetchProjects() {
       "desc": description,
       private,
       "coverImageUrl": coverImage.asset->url,
-      "gallery": gallery[].asset->url
+      "gallery": gallery[defined(asset._ref)].asset->url
     }
   `)
 }
@@ -41,7 +41,7 @@ export async function fetchPhotography() {
       "desc": description,
       private,
       "coverImageUrl": coverImage.asset->url,
-      "gallery": gallery[].asset->url
+      "gallery": gallery[defined(asset._ref)].asset->url
     }
   `)
 }
@@ -72,7 +72,7 @@ export async function fetchPlayground() {
       private,
       externalUrl,
       "coverImageUrl": coverImage.asset->url,
-      "gallery": gallery[].asset->url
+      "gallery": gallery[defined(asset._ref)].asset->url
     }
   `)
 }
@@ -84,7 +84,7 @@ export async function fetchProjectBySlug(slug: string) {
       "id": _id, title, "slug": slug.current, year, client, role,
       "tags": type, "desc": description,
       "coverImageUrl": coverImage.asset->url,
-      "gallery": gallery[].asset->url
+      "gallery": gallery[defined(asset._ref)].asset->url
     }
   `, { slug })
 }
@@ -96,7 +96,7 @@ export async function fetchPhotographyBySlug(slug: string) {
       "id": _id, title, "slug": slug.current, year, client, role,
       "tags": type, "desc": description,
       "coverImageUrl": coverImage.asset->url,
-      "gallery": gallery[].asset->url
+      "gallery": gallery[defined(asset._ref)].asset->url
     }
   `, { slug })
 }

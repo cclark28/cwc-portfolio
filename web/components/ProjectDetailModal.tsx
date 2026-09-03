@@ -30,7 +30,7 @@ export default function ProjectDetailModal({ item, onClose }: ProjectDetailModal
     return () => window.removeEventListener('keydown', handleKey);
   }, [onClose]);
 
-  const gallery = item.gallery || [];
+  const gallery = (item.gallery || []).filter((u): u is string => typeof u === "string" && u.length > 0);
   const allImages = gallery.length > 0 ? gallery : item.coverImageUrl ? [item.coverImageUrl] : [];
 
   return (
@@ -197,6 +197,7 @@ export default function ProjectDetailModal({ item, onClose }: ProjectDetailModal
           sizes="(max-width: 1200px) 100vw, 560px"
           loading="lazy"
           placeholder="empty"
+          unoptimized={/\.(gif|svg)(?:$|\?)/i.test(url)}
           style={{ 
             width: '100%', 
             height: 'auto', 
