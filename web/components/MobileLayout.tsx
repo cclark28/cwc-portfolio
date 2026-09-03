@@ -44,7 +44,7 @@ export default function MobileLayout({
   const bio = aboutData?.bio || "Hi I'm Charlie.";
   const currentRole = aboutData?.currentRole || 'Senior Creative Designer, currently at DemandScience';
   const location = aboutData?.location || 'Based in the United States';
-  const availability = aboutData?.heroAvailability || 'Always open to freelance.';
+  const availability = aboutData?.heroAvailability?.trim() || '';
   const email = aboutData?.contactEmail || 'charlieclark@gmail.com';
 
   const workItems = byYearDesc(work);
