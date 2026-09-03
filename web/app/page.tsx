@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { fetchProjects, fetchPhotography, fetchPlayground, fetchSettings, fetchAbout } from '@/lib/sanity';
 import { withSize, type RawCanvasItem } from '@/lib/canvasLayout';
 import HomeClient from '@/components/HomeClient';
@@ -56,6 +57,48 @@ function normalizeDesc(desc: unknown): string | undefined {
       .join('\n\n');
   }
   return undefined;
+}
+
+
+const SITE_TITLE = 'Charlie Clark | Designer & Comic Book Artist';
+const SITE_DESCRIPTION =
+  'Charlie Clark is a senior creative designer and comic book artist. Brand, print, packaging, HTML5 ads, and motion. Currently at DemandScience.';
+
+export async function generateMetadata(): Promise<Metadata> {
+  let ogImage: string | undefined;
+  try {
+    const projects = await fetchProjects();
+    const withCover = (projects || []).find(
+      (item: { coverImageUrl?: string }) => item.coverImageUrl
+    );
+    ogImage = withCover?.coverImageUrl;
+  } catch {
+    ogImage = undefined;
+  }
+
+  return {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    alternates: {
+      canonical: 'https://www.charleswclark.com',
+    },
+    openGraph: {
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      url: 'https://www.charleswclark.com',
+      siteName: 'Charles W. Clark',
+      type: 'website',
+      ...(ogImage
+        ? { images: [{ url: ogImage, alt: SITE_TITLE }] }
+        : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
+  };
 }
 
 export default async function Home() {
@@ -129,11 +172,11 @@ export default async function Home() {
           borderWidth: 0,
         }}
       >
-        <h1>Charles W. Clark — Multidisciplinary Designer &amp; Art Director</h1>
+        <h1>Charlie Clark — designer and comic book artist</h1>
         <p>
-          Portfolio of Charles W. Clark, a multidisciplinary designer and art director
-          at DemandScience, specializing in branding, digital design, and creative
-          strategy across SaaS, gaming, and lifestyle industries. Based in Indianapolis.
+          Charlie Clark is a senior creative designer and comic book artist
+          at DemandScience. Brand, print, packaging, HTML5 ads, and motion.
+          Based in Indianapolis. Not the UK motion director at charlie-clark.com.
         </p>
 
         <section aria-label="Work">

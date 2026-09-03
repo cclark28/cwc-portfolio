@@ -13,15 +13,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_TITLE = "Charlie Clark | Designer & Comic Book Artist";
+const SITE_DESCRIPTION =
+  "Charlie Clark is a senior creative designer and comic book artist. Brand, print, packaging, HTML5 ads, and motion. Currently at DemandScience.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.charleswclark.com'),
-  title: "Charles W. Clark | Multidisciplinary Designer & Art Director",
-  description:
-    "Portfolio of Charles W. Clark — multidisciplinary designer and art director at DemandScience, specializing in branding, digital design, and creative strategy across SaaS, gaming, and lifestyle industries.",
+  metadataBase: new URL("https://www.charleswclark.com"),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   openGraph: {
-    title: "Charles W. Clark | Multidisciplinary Designer & Art Director",
-    description:
-      "Portfolio of Charles W. Clark — multidisciplinary designer and art director at DemandScience, specializing in branding, digital design, and creative strategy across SaaS, gaming, and lifestyle industries.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     type: "website",
     url: "https://www.charleswclark.com",
     siteName: "Charles W. Clark",
@@ -29,8 +31,38 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     creator: "@charleswclarkII",
   },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Charles W. Clark",
+  alternateName: ["Charlie Clark"],
+  jobTitle: "Senior Creative Designer",
+  description: SITE_DESCRIPTION,
+  worksFor: { "@type": "Organization", name: "DemandScience" },
+  url: "https://www.charleswclark.com",
+  sameAs: [
+    "https://www.behance.net/charlieclark",
+    "https://dribbble.com/charlieclark",
+  ],
+  knowsAbout: [
+    "graphic design",
+    "brand design",
+    "packaging design",
+    "HTML5 advertising",
+    "motion design",
+    "comic book art",
+    "photography",
+  ],
+  hasOccupation: [
+    { "@type": "Occupation", name: "Designer" },
+    { "@type": "Occupation", name: "Comic Book Artist" },
+  ],
 };
 
 export default function RootLayout({
@@ -48,15 +80,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Person',
-              name: 'Charles W. Clark',
-              jobTitle: 'Senior Designer',
-              worksFor: { '@type': 'Organization', name: 'DemandScience' },
-              url: 'https://www.charleswclark.com',
-              sameAs: ['https://www.linkedin.com/in/charleswclarkii/'],
-            }),
+            __html: JSON.stringify(personJsonLd),
           }}
         />
         {children}
