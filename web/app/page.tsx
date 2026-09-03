@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { fetchProjects, fetchPhotography, fetchPlayground, fetchSettings, fetchAbout } from '@/lib/sanity';
+import { fetchProjects, fetchPhotography, fetchSettings, fetchAbout } from '@/lib/sanity';
 import { withSize, type RawCanvasItem } from '@/lib/canvasLayout';
 import HomeClient from '@/components/HomeClient';
 
@@ -104,15 +104,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   let rawWork: RawCanvasItem[];
   let rawPhoto: RawCanvasItem[];
-  let rawPlayground: RawCanvasItem[] = [];
   let settings: { sitePassword?: string; passwordEnabled?: boolean; commandModule?: Record<string, unknown> } = {};
   let aboutData: { headline?: string; bio?: string; currentRole?: string; location?: string; contactEmail?: string; coverImageUrl?: string; currentCity?: string; currentCountry?: string; timezone?: string; latitude?: string; longitude?: string; heroInitials?: string; heroName?: string; heroRoles?: string[]; heroBio?: string; heroTagline?: string; heroAvailability?: string } | null = null;
 
   try {
-    const [projects, photography, playgroundItems, siteSettings, about] = await Promise.all([
+    const [projects, photography, siteSettings, about] = await Promise.all([
       fetchProjects(),
       fetchPhotography(),
-      fetchPlayground(),
       fetchSettings(),
       fetchAbout(),
     ]);
@@ -126,12 +124,6 @@ export default async function Home() {
       ? photography.map((p: Record<string, unknown>) => ({ ...p, desc: normalizeDesc(p.desc), category: 'photo' as const }))
       : SAMPLE_PHOTO;
 
-    rawPlayground = (playgroundItems || []).map((p: Record<string, unknown>) => ({
-      ...p,
-      desc: normalizeDesc(p.desc),
-      category: 'playground' as const,
-    }));
-
     settings = siteSettings || {};
   } catch {
     // Sanity not connected yet — use sample data
@@ -141,16 +133,14 @@ export default async function Home() {
 
   const work = withSize(rawWork);
   const photo = withSize(rawPhoto);
-  const playground = withSize(rawPlayground);
-
-  const allItems = [...rawWork, ...rawPhoto, ...rawPlayground];
+  const allItems = [...rawWork, ...rawPhoto];
+  // Playground remains in Sanity; omit from homepage SSR/__NEXT_DATA__.
 
   return (
     <>
       <HomeClient
         work={work}
         photo={photo}
-        playground={playground}
         sitePassword={settings.sitePassword}
         passwordEnabled={settings.passwordEnabled}
         commandModule={settings.commandModule}
