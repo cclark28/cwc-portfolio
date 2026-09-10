@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { mono, grotesk } from "@/lib/fonts";
@@ -35,6 +35,12 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     creator: "@charleswclarkII",
   },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 const personJsonLd = {

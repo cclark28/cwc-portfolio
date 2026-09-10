@@ -11,7 +11,7 @@ import MobileLayout from '@/components/MobileLayout';
 import type { SizedCanvasItem, Category } from '@/lib/canvasLayout';
 import { useScrambleText } from '@/lib/useScrambleText';
 
-const MOBILE_BREAKPOINT = 480;
+const MOBILE_BREAKPOINT = 768;
 const TABLET_BREAKPOINT = 1024;
 
 const WITTY_MESSAGES = [
@@ -135,7 +135,18 @@ export default function HomeClient({ work, photo, playground = [], sitePassword,
     check();
     setMounted(true);
     window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
+    const vv = window.visualViewport;
+    if (vv) {
+      vv.addEventListener('resize', check);
+      vv.addEventListener('scroll', check);
+    }
+    return () => {
+      window.removeEventListener('resize', check);
+      if (vv) {
+        vv.removeEventListener('resize', check);
+        vv.removeEventListener('scroll', check);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -225,13 +236,13 @@ export default function HomeClient({ work, photo, playground = [], sitePassword,
   return (
     <div
       ref={scrollRef}
-      style={{ width: '100vw', height: '100vh', overflowY: 'auto', overflowX: 'hidden', background: '#FAFAFB' }}
+      style={{ width: '100%', height: 'var(--app-height)', overflowY: 'auto', overflowX: 'hidden', background: '#FAFAFB' }}
     >
       {/* HERO */}
       <section
         style={{
           width: '100%',
-          height: '100vh',
+          height: 'var(--app-height)',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
@@ -299,7 +310,7 @@ export default function HomeClient({ work, photo, playground = [], sitePassword,
       </section>
 
       {/* CANVAS SECTION */}
-      <section style={{ width: '100%', height: '100vh', position: 'sticky', top: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', pointerEvents: canvasReady ? 'auto' : 'none' }}>
+      <section style={{ width: '100%', height: 'var(--app-height)', position: 'sticky', top: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', pointerEvents: canvasReady ? 'auto' : 'none' }}>
         <div style={{ flex: 'none', height: 60, background: '#FAFAFB', borderBottom: '1px solid #E5E4E6', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 10 }}>
           <svg viewBox="0 0 102.67 31.25" style={{ height: 22, width: 'auto' }} aria-label="Clark">
             <path fill="#18181B" d="M.23,19.91C.23,13.39,4.94,8.52,11.99,8.52c6.05,0,10.08,3.57,10.63,8.57h-7.65c-.42-1.93-1.34-3.02-3.07-3.02-2.44,0-3.61,2.23-3.61,5.84s1.26,5.75,3.7,5.75c1.93,0,2.9-1.3,3.11-3.74h7.65c0,5.29-4.33,9.33-10.75,9.33C4.94,31.25.23,26.42.23,19.91Z"/>

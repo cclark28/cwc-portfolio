@@ -105,7 +105,7 @@ export default async function PhotoProjectPage({ params }: { params: Params }) {
       />
       <main
         style={{
-          minHeight: '100vh',
+          minHeight: 'var(--app-height)',
           background: '#FAFAFB',
           color: '#18181B',
           fontFamily: 'var(--font-grotesk), sans-serif',

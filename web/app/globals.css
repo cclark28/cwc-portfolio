@@ -3,6 +3,14 @@
 :root {
   --background: #FAFAFB;
   --foreground: #18181B;
+  /* Dynamic viewport: prefer dvh (foldables / mobile chrome), fall back to vh */
+  --app-height: 100vh;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --app-height: 100dvh;
+  }
 }
 
 @theme inline {
@@ -87,24 +95,25 @@ body.modal-open {
 
 /* ===== RESPONSIVE BREAKPOINTS ===== */
 
-/* Tablet (481px – 1024px) */
-@media (min-width: 481px) and (max-width: 1024px) {
+/* Tablet (769px – 1024px) — desktop canvas tablet path */
+@media (min-width: 769px) and (max-width: 1024px) {
   /* Hide location clock on smaller tablets to avoid overlap */
   .location-clock-hide-tablet {
     display: none !important;
   }
 }
 
-/* Narrow tablets — stack terminal grid to 2 columns */
-@media (min-width: 481px) and (max-width: 680px) {
+/* Narrow tablets — stack terminal grid to 2 columns (tablet path only) */
+@media (min-width: 769px) and (max-width: 900px) {
   .terminal-grid {
     grid-template-columns: 1fr 1fr !important;
   }
 }
 
-/* Small screens (under 480px) — caught by MobileLayout, but safety net */
-@media (max-width: 480px) {
-  body {
+/* Mobile + foldables open (≤768) — MobileLayout; no horizontal overflow */
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
   }
 }

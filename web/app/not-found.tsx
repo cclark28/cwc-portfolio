@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: 'var(--app-height)',
         background: '#FAFAFB',
         display: 'flex',
         flexDirection: 'column',
