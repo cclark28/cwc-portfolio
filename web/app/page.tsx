@@ -2,6 +2,15 @@ import type { Metadata } from 'next';
 import { fetchProjects, fetchPhotography, fetchSettings, fetchAbout } from '@/lib/sanity';
 import { withSize, type RawCanvasItem } from '@/lib/canvasLayout';
 import HomeClient from '@/components/HomeClient';
+import { headers } from 'next/headers';
+import { ACCESS_HEADER, homepagePublic } from '@/lib/access/config';
+import PublicHome from '@/components/PublicHome';
+
+/** GATE_HOMEPAGE_PUBLIC=true and no valid job code: show the minimal public homepage. */
+async function showPublicHome(): Promise<boolean> {
+  if (!homepagePublic()) return false;
+  return (await headers()).get(ACCESS_HEADER) !== '1';
+}
 
 // Tell Next.js to always fetch fresh data (no caching)
 export const dynamic = 'force-dynamic';
@@ -66,7 +75,10 @@ const SITE_DESCRIPTION =
 
 export async function generateMetadata(): Promise<Metadata> {
   let ogImage: string | undefined;
+  // Public homepage mode: no work image URLs in the HTML.
+  const publicHome = await showPublicHome();
   try {
+    if (publicHome) throw new Error('public homepage: skip work images');
     const projects = await fetchProjects();
     const withCover = (projects || []).find(
       (item: { coverImageUrl?: string }) => item.coverImageUrl
@@ -102,6 +114,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
+  if (await showPublicHome()) {
+    let contactEmail: string | undefined;
+    try {
+      contactEmail = (await fetchAbout())?.contactEmail;
+    } catch {
+      contactEmail = undefined;
+    }
+    return <PublicHome contactEmail={contactEmail || 'charlieclark@gmail.com'} />;
+  }
+
   let rawWork: RawCanvasItem[];
   let rawPhoto: RawCanvasItem[];
   let settings: { sitePassword?: string; passwordEnabled?: boolean; commandModule?: Record<string, unknown> } = {};
