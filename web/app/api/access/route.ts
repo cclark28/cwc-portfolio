@@ -70,8 +70,8 @@ export async function POST(req: NextRequest) {
 
   try {
     await recordLogin(match._id, next, req.headers.get('user-agent'));
-  } catch (err) {
-    console.error('[access] could not record login', (err as Error).message);
+  } catch {
+    // Usage log is optional.
   }
 
   const res = back(req, next);

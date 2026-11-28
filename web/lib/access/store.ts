@@ -42,17 +42,35 @@ export function storeConfigured(): boolean {
 // Hashes only. Used when no Sanity write token is at hand to create the doc; the
 // first login creates a matching Sanity doc (if the token can write) for the log.
 // A Sanity doc with the same _id always wins (e.g. active=false deactivates it).
+export const SHARED_CODE_ID = 'accessCodes.shared';
+
 function envCodes(): (AccessCodeDoc & { createdAt?: string })[] {
+  const out: (AccessCodeDoc & { createdAt?: string })[] = [];
+  const shared = process.env.ACCESS_SHARED_PASSWORD_HASH;
+  if (shared && shared.startsWith('scrypt$')) {
+    out.push({
+      _id: SHARED_CODE_ID,
+      label: 'Shared password',
+      codeHash: shared,
+      active: true,
+      expiresAt: null,
+    });
+  }
   const raw = process.env.ACCESS_CODES_JSON;
-  if (!raw) return [];
+  if (!raw) return out;
   try {
     const list = JSON.parse(raw);
-    return Array.isArray(list)
-      ? list.filter((d) => d && typeof d._id === 'string' && d._id.startsWith(ID_PREFIX) && typeof d.codeHash === 'string')
-      : [];
+    if (Array.isArray(list)) {
+      for (const d of list) {
+        if (d && typeof d._id === 'string' && d._id.startsWith(ID_PREFIX) && typeof d.codeHash === 'string') {
+          out.push(d);
+        }
+      }
+    }
   } catch {
-    return [];
+    // ignore malformed JSON
   }
+  return out;
 }
 
 async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
@@ -103,8 +121,8 @@ export async function listUsableCodes(): Promise<AccessCodeDoc[]> {
       const ids = env.map((d) => d._id);
       off = new Set(await query<string[]>(`*[_type == "accessCode" && _id in $ids && active != true]._id`, { ids }));
     }
-  } catch (err) {
-    if (!env.length) throw err;
+  } catch {
+    // Sanity token optional: env hashes are enough to log in.
   }
   const have = new Set(docs.map((d) => d._id));
   const merged = [...(docs || []), ...env.filter((d) => d.active === true && !have.has(d._id) && !off.has(d._id))];
@@ -129,8 +147,8 @@ export async function getCodeStatus(id: string): Promise<AccessCodeStatus | null
       `*[_type == "accessCode" && _id == $id][0]{active, expiresAt}`,
       { id },
     );
-  } catch (err) {
-    if (!fromEnv) throw err;
+  } catch {
+    // Sanity token optional.
   }
   doc = doc || fromEnv;
   const status = doc ? { active: doc.active === true, expiresAt: expiryMs(doc.expiresAt) } : null;
@@ -157,8 +175,10 @@ function key(): string {
 
 /** Login: bump lastUsedAt/useCount and append one log row. Best effort. */
 export async function recordLogin(id: string, path: string, ua: string | null): Promise<void> {
+  if (!cfg()) return;
   const at = new Date().toISOString();
   const env = envCodes().find((d) => d._id === id);
+  try {
   await mutate([
     // Env-bootstrapped code: make sure a Sanity doc exists to hold the log (no hash copied).
     ...(env
@@ -187,6 +207,9 @@ export async function recordLogin(id: string, path: string, ua: string | null): 
       },
     },
   ]);
+  } catch {
+    // Usage log is optional.
+  }
 }
 
 // Throttle page-view pings to one per code per 30 minutes per instance.
@@ -195,18 +218,23 @@ const SEEN_EVERY_MS = 30 * 60_000;
 
 /** Returning visit with an existing session: update lastSeenAt and log the page. Best effort. */
 export async function recordVisit(id: string, path: string, ua: string | null): Promise<void> {
+  if (!cfg()) return;
   const last = seen.get(id) || 0;
   if (Date.now() - last < SEEN_EVERY_MS) return;
   seen.set(id, Date.now());
   const at = new Date().toISOString();
-  await mutate([
-    {
-      patch: {
-        id,
-        setIfMissing: { accessLog: [] },
-        set: { lastUsedAt: at },
-        insert: { after: 'accessLog[-1]', items: [{ _key: key(), at, event: 'visit', path, ua: coarseUA(ua) }] },
+  try {
+    await mutate([
+      {
+        patch: {
+          id,
+          setIfMissing: { accessLog: [] },
+          set: { lastUsedAt: at },
+          insert: { after: 'accessLog[-1]', items: [{ _key: key(), at, event: 'visit', path, ua: coarseUA(ua) }] },
+        },
       },
-    },
-  ]);
+    ]);
+  } catch {
+    // Usage log is optional.
+  }
 }
