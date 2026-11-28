@@ -8,7 +8,7 @@ import { getCodeStatus, recordVisit, statusAllows } from '@/lib/access/store';
 // static JS/CSS skip the check. With GATE_HOMEPAGE_PUBLIC=true, "/" (minimal, no
 // work), sitemap.xml and llms.txt are public too.
 
-const ALWAYS_PUBLIC = new Set([LOGIN_PATH, LOGIN_API, '/robots.txt']);
+const ALWAYS_PUBLIC = new Set([LOGIN_PATH, LOGIN_API, '/robots.txt', '/clark-logo.svg']);
 const HOMEPAGE_PUBLIC = new Set(['/', '/sitemap.xml', '/llms.txt', '/llms-full.txt']);
 
 function passThrough(req: NextRequest, authed: boolean, indexable: boolean) {
@@ -75,7 +75,8 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
-    // Everything except the build's static chunks and the favicon/icon.
-    '/((?!_next/static|favicon.ico|icon.svg).*)',
+    // Everything except the build's static chunks, favicon/icon, and the login logo.
+    // /clark-logo.svg is the only public brand asset; other public/ files stay gated.
+    '/((?!_next/static|favicon.ico|icon.svg|clark-logo.svg).*)',
   ],
 };
