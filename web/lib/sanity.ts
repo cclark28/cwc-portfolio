@@ -1,11 +1,15 @@
 import { createClient } from 'next-sanity'
 
+// Server-only. The dataset is private, so every document read needs a read token.
+// SANITY_API_READ_TOKEN is a Viewer (read-only) token; SANITY_API_TOKEN is the legacy
+// fallback. Never expose either to the browser (no NEXT_PUBLIC_ prefix, no client imports
+// of this file). Images are served from cdn.sanity.io and stay public.
 export const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
   apiVersion: '2024-08-01',
   useCdn: false,
-  token: process.env.SANITY_API_TOKEN,
+  token: process.env.SANITY_API_READ_TOKEN || process.env.SANITY_API_TOKEN,
 })
 
 // Fetch all published projects
